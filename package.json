@@ -1,6 +1,6 @@
 {
   "name": "@triflarejs/libproduct",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "Single-source product metadata for Node and the web.",
   "keywords": [
     "typescript",
