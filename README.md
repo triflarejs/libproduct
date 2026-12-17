@@ -1,42 +1,103 @@
 <div align="center">
 
-<!-- Drop an `assets/icon.svg` into the repository and uncomment the line below. -->
-<!-- <p><img src="./assets/icon.svg" alt="{{title}}" width="96" height="96"></p> -->
+<p><img src="./assets/icon.svg" alt="Triflare LibProduct" width="96" height="96"></p>
 
-# {{title}}
+# Triflare LibProduct
 
-![](https://img.shields.io/github/v/release/{{owner}}/{{slug}})
-![](https://img.shields.io/github/issues/{{owner}}/{{slug}})
-![](https://img.shields.io/github/issues-pr/{{owner}}/{{slug}})
-![](https://github.com/{{owner}}/{{slug}}/actions/workflows/ci.yml/badge.svg)
+![](https://img.shields.io/github/v/release/triflarejs/libproduct)
+![](https://img.shields.io/github/issues/triflarejs/libproduct)
+![](https://img.shields.io/github/issues-pr/triflarejs/libproduct)
+![](https://github.com/triflarejs/libproduct/actions/workflows/ci.yml/badge.svg)
 
-_{{description}}_
+_Single-source product metadata for Node and the web._
 
 </div>
 
 ## Why
 
-<!-- Two or three sentences: the problem, who has it, and what this package changes for them. -->
+Many tools keep the same product details in several places: name, version, links, creators and colors. When one value changes, the others drift out of date. This package reads one `product.yaml` or `product.yml` file and gives you a typed manifest for Node and the browser.
 
 ## Features
 
-- **Feature:** What it gives the reader, in one line.
-- **Feature:** What it gives the reader, in one line.
-- **Feature:** What it gives the reader, in one line.
+- **One manifest:** Read `product.yaml` or `product.yml` into a typed `ProductManifest` object.
+- **JSON schema:** Validate and autocomplete manifest files in your editor.
+- **Custom sections:** Keep your own YAML sections and read them with defaults.
+- **Theme colors:** Get theme colors from `theme` or fall back to `branding.colors`.
+- **Browser-safe:** Apply theme colors to a page or element with CSS variables.
+- **Node loader:** Find and load the nearest `product.yaml` or `product.yml` when you walk up from a directory.
 
 ## Install
 
 ```sh
-npm install {{name}}
+npm install @triflarejs/libproduct
 ```
 
 ## Usage
 
-```ts
-import { greet } from '{{name}}';
+### Parse a manifest
 
-console.log(greet('world'));
+```ts
+import { parseProductYaml } from '@triflarejs/libproduct';
+
+const manifest = parseProductYaml(`
+name: Demo Product
+version: 1.2.3
+tagline: A short line.
+theme:
+  accent: '#3B82F6'
+`);
+
+console.log(manifest.name); // "Demo Product"
 ```
+
+### Load a manifest in Node
+
+```ts
+import { loadProductManifest } from '@triflarejs/libproduct/node';
+
+const { filePath, manifest } = await loadProductManifest();
+console.log(filePath);
+console.log(manifest.name);
+```
+
+### Read custom sections and values
+
+```ts
+import { getProductSection, getProductValue } from '@triflarejs/libproduct';
+
+const build = getProductSection(manifest, 'build', { outDir: 'dist' });
+const outDir = getProductValue(manifest, 'build.outDir', 'dist');
+```
+
+`getProductSection` deep-merges the manifest section over the defaults and does not change the defaults. `getProductValue` reads a dotted path from a custom section or a standard field, and returns the fallback when the path is missing.
+
+### Apply theme colors
+
+```ts
+import { applyProductThemeToElement } from '@triflarejs/libproduct';
+
+applyProductThemeToElement(manifest, document.documentElement);
+```
+
+This sets these CSS variables when the manifest defines them:
+
+| Variable                     | Theme key         |
+| ---------------------------- | ----------------- |
+| `--product-accent`           | `accent`          |
+| `--product-accent-secondary` | `accentSecondary` |
+| `--product-bg`               | `background`      |
+| `--product-surface`          | `surface`         |
+
+### JSON schema
+
+The package includes a JSON schema for `product.yaml` and `product.yml` files. Point your editor at it to get autocomplete and validation:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/triflarejs/libproduct/latest/product.schema.json
+name: Demo Product
+```
+
+The schema is also available in the package as `@triflarejs/libproduct/schema.json`.
 
 ## Compatibility
 
@@ -47,11 +108,9 @@ console.log(greet('world'));
 | Bun      | Not supported |
 | CommonJS | Not supported |
 
-The package is ESM only. Types ship with the package.
-
 ## Part of Triflare
 
-{{title}} is part of [Triflare](https://github.com/triflarejs), building TypeScript tools for developers. See the [other products](https://github.com/triflarejs).
+Triflare LibProduct is part of [Triflare](https://github.com/triflarejs), building TypeScript tools for developers. See the [other products](https://github.com/triflarejs).
 
 ## Contributing
 
