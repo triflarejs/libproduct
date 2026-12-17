@@ -1,5 +1,5 @@
 {
-  "name": "@triflare/libproduct",
+  "name": "@triflarejs/libproduct",
   "version": "0.0.0",
   "description": "Single-source product metadata for Node and the web.",
   "keywords": [
