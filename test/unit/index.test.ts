@@ -337,7 +337,9 @@ describe('node loader', () => {
     await writeFile(path.join(packageRoot, 'package.json'), '{"name":"app"}\n');
     const moduleUrl = pathToFileURL(path.join(packageRoot, 'index.js'));
 
-    await expect(loadOwnProductManifest(moduleUrl)).rejects.toThrow(/Could not find product\.yaml or product\.yml in package/);
+    await expect(loadOwnProductManifest(moduleUrl)).rejects.toThrow(
+      /Could not find product\.yaml or product\.yml in package/,
+    );
   });
 
   test('loadOwnProductManifest rejects non-file URLs', async () => {
