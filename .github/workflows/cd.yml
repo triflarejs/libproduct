@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           CHANNEL="${CHANNEL#refs/heads/}"
-          helper="$(mktemp)"
+          helper="$(mktemp --suffix=.mjs)"
           case "$CHANNEL" in
             latest) targets="beta alpha" ;;
             beta) targets="alpha" ;;

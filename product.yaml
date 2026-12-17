@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=./product.schema.json
+# Identity
+id: 'triflare-libproduct'
+name: 'Triflare LibProduct'
+command: 'libproduct'
+tagline: 'Single-source product metadata for Node and the web.'
+author: 'Triflare'
+homepage: 'https://github.com/triflarejs/libproduct'
+
+# Creators
+creators:
+  - name: 'Kane Boswell'
+    role: 'Maintainer'
+
+# Branding
+branding:
+  colors:
+    primary: '#3B82F6'
+    secondary: '#2563EB'
+    tertiary: '#1D4ED8'
+
+# Defaults
+defaults:
+  manifestFilename: 'product.yaml'

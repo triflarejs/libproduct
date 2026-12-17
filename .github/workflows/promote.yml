@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin "+refs/heads/*:refs/remotes/origin/*"
-          helper="$(mktemp)"
+          helper="$(mktemp --suffix=.mjs)"
 
           for ref in HEAD origin/alpha origin/beta origin/latest; do
             if git show "$ref:scripts/merge-changelog.mjs" > "$helper" 2>/dev/null; then
