@@ -30,7 +30,25 @@ const STANDARD_STRING_FIELDS = [
 ] as const;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const proto = Object.getPrototypeOf(value) as unknown;
+  return proto === Object.prototype || proto === null;
+}
+
+function hasOwn(target: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(target, key);
+}
+
+// Define own properties so keys like "__proto__" stay data and do not change the prototype.
+function setOwnProperty(target: Record<string, unknown>, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
 }
 
 function readOptionalString(value: unknown, field: string): string | undefined {
@@ -187,7 +205,7 @@ export function parseProductYaml(yamlText: string): ProductManifest {
 
   for (const key of Object.keys(parsed)) {
     if (!STANDARD_FIELDS.has(key)) {
-      manifest.extra[key] = parsed[key];
+      setOwnProperty(manifest.extra, key, parsed[key]);
     }
   }
 
@@ -207,7 +225,7 @@ function deepClone<T>(value: T): T {
   if (isPlainObject(value)) {
     const result: Record<string, unknown> = {};
     for (const key of Object.keys(value)) {
-      result[key] = deepClone(value[key]);
+      setOwnProperty(result, key, deepClone(value[key]));
     }
     return result as T;
   }
@@ -218,11 +236,11 @@ function deepMerge<T extends Record<string, unknown>>(base: T, override: Record<
   const result: Record<string, unknown> = deepClone(base);
   for (const key of Object.keys(override)) {
     const nextValue = override[key];
-    const currentValue = result[key];
+    const currentValue = hasOwn(result, key) ? result[key] : undefined;
     if (isMergeableObject(currentValue) && isMergeableObject(nextValue)) {
-      result[key] = deepMerge(currentValue, nextValue);
+      setOwnProperty(result, key, deepMerge(currentValue, nextValue));
     } else {
-      result[key] = deepClone(nextValue);
+      setOwnProperty(result, key, deepClone(nextValue));
     }
   }
   return result as T;
@@ -233,11 +251,10 @@ export function getProductSection<T extends Record<string, unknown>>(
   sectionKey: string,
   defaults: T,
 ): T {
-  const section = manifest.extra[sectionKey];
-  if (!isPlainObject(section)) {
+  if (!hasOwn(manifest.extra, sectionKey) || !isPlainObject(manifest.extra[sectionKey])) {
     return deepClone(defaults);
   }
-  return deepMerge(defaults, section);
+  return deepMerge(defaults, manifest.extra[sectionKey]);
 }
 
 export function getProductValue<T>(manifest: ProductManifest, dottedPath: string, fallback: T): T {
@@ -248,9 +265,9 @@ export function getProductValue<T>(manifest: ProductManifest, dottedPath: string
   }
 
   let current: unknown;
-  if (Object.prototype.hasOwnProperty.call(manifest.extra, first)) {
+  if (hasOwn(manifest.extra, first)) {
     current = manifest.extra[first];
-  } else if (Object.prototype.hasOwnProperty.call(manifest, first)) {
+  } else if (hasOwn(manifest, first)) {
     current = (manifest as unknown as Record<string, unknown>)[first];
   } else {
     return fallback;
@@ -258,10 +275,22 @@ export function getProductValue<T>(manifest: ProductManifest, dottedPath: string
 
   for (let index = 1; index < segments.length; index += 1) {
     const segment = segments[index];
-    if (segment === undefined || !isPlainObject(current) || !(segment in current)) {
+    if (segment === undefined) {
       return fallback;
     }
-    current = current[segment];
+    if (Array.isArray(current)) {
+      if (!hasOwn(current, segment)) {
+        return fallback;
+      }
+      current = current[Number(segment)];
+    } else if (isPlainObject(current)) {
+      if (!hasOwn(current, segment)) {
+        return fallback;
+      }
+      current = current[segment];
+    } else {
+      return fallback;
+    }
   }
 
   if (current === undefined) {

@@ -128,6 +128,19 @@ branding:
     expect(manifest.theme).toEqual({ accent: '#111111', accentSecondary: '#E67E22' });
   });
 
+  test('keeps a __proto__ key as data in extra without changing prototypes', () => {
+    const manifest = parseProductYaml(`
+name: Demo
+__proto__:
+  polluted: true
+`);
+
+    expect(Object.prototype.hasOwnProperty.call(manifest.extra, '__proto__')).toBe(true);
+    expect(manifest.extra['__proto__']).toEqual({ polluted: true });
+    expect(Object.getPrototypeOf(manifest.extra)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+  });
+
   test('throws on invalid input', () => {
     expect(() => parseProductYaml('')).toThrow(/must parse to an object/);
     expect(() => parseProductYaml('- one\n- two\n')).toThrow(/must parse to an object/);
@@ -179,6 +192,19 @@ theme:
     expect(section).not.toBe(defaults);
   });
 
+  test('getProductSection keeps non-plain values in defaults', () => {
+    const createdAt = new Date('2026-01-01T00:00:00.000Z');
+    const section = getProductSection(manifest, 'deploy', { createdAt, tags: new Map([['a', 'b']]) });
+    expect(section.createdAt).toBe(createdAt);
+    expect(section.tags.get('a')).toBe('b');
+  });
+
+  test('getProductSection ignores inherited keys for the section name', () => {
+    const defaults = { provider: 'none' };
+    expect(getProductSection(manifest, '__proto__', defaults)).toEqual({ provider: 'none' });
+    expect(getProductSection(manifest, 'toString', defaults)).toEqual({ provider: 'none' });
+  });
+
   test('getProductValue resolves extra and top-level paths', () => {
     expect(getProductValue(manifest, 'build.outDir', 'fallback')).toBe('dist');
     expect(getProductValue(manifest, 'build.nested.keep', false)).toBe(true);
@@ -186,6 +212,26 @@ theme:
     expect(getProductValue(manifest, 'name', 'fallback')).toBe('Demo');
     expect(getProductValue(manifest, 'build.missing', 'fallback')).toBe('fallback');
     expect(getProductValue(manifest, 'missing.path', 'fallback')).toBe('fallback');
+  });
+
+  test('getProductValue ignores inherited properties', () => {
+    expect(getProductValue(manifest, 'build.toString', 'fallback')).toBe('fallback');
+    expect(getProductValue(manifest, 'build.constructor', 'fallback')).toBe('fallback');
+    expect(getProductValue(manifest, 'build.nested.__proto__', 'fallback')).toBe('fallback');
+  });
+
+  test('getProductValue reads list entries by index', () => {
+    const withCreators = parseProductYaml(`
+name: Demo
+creators:
+  - name: Kane Boswell
+    role: Maintainer
+`);
+
+    expect(getProductValue(withCreators, 'creators.0.name', 'fallback')).toBe('Kane Boswell');
+    expect(getProductValue(withCreators, 'creators.0.role', 'fallback')).toBe('Maintainer');
+    expect(getProductValue(withCreators, 'creators.1.name', 'fallback')).toBe('fallback');
+    expect(getProductValue(withCreators, 'creators.length', 'fallback')).toBe('fallback');
   });
 
   test('applyProductThemeToElement sets defined CSS properties', () => {
@@ -261,5 +307,12 @@ describe('node loader', () => {
 
     expect(await findProductManifestFile(deep, 1)).toBe(null);
     await expect(loadProductManifest(deep, 1)).rejects.toThrow(/Could not find product\.yaml or product\.yml/);
+  });
+
+  test('rejects an invalid maxDepth', async () => {
+    const root = await makeTempDir();
+    await expect(findProductManifestFile(root, -1)).rejects.toThrow(RangeError);
+    await expect(findProductManifestFile(root, 1.5)).rejects.toThrow(RangeError);
+    await expect(loadProductManifest(root, Number.NaN)).rejects.toThrow(RangeError);
   });
 });
