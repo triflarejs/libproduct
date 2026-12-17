@@ -37,7 +37,7 @@ npm install @triflarejs/libproduct
 ### Parse a manifest
 
 ```ts
-import { parseProductYaml } from "@triflarejs/libproduct";
+import { parseProductYaml } from '@triflarejs/libproduct';
 
 const manifest = parseProductYaml(`
 name: Demo Product
@@ -53,7 +53,7 @@ console.log(manifest.name); // "Demo Product"
 ### Load your package's manifest in Node
 
 ```ts
-import { loadOwnProductManifest } from "@triflarejs/libproduct/node";
+import { loadOwnProductManifest } from '@triflarejs/libproduct/node';
 
 const { filePath, manifest } = await loadOwnProductManifest(import.meta.url);
 console.log(filePath);
@@ -67,10 +67,10 @@ To load a manifest from a directory you choose, use `loadProductManifest(startDi
 ### Read custom sections and values
 
 ```ts
-import { getProductSection, getProductValue } from "@triflarejs/libproduct";
+import { getProductSection, getProductValue } from '@triflarejs/libproduct';
 
-const build = getProductSection(manifest, "build", { outDir: "dist" });
-const outDir = getProductValue(manifest, "build.outDir", "dist");
+const build = getProductSection(manifest, 'build', { outDir: 'dist' });
+const outDir = getProductValue(manifest, 'build.outDir', 'dist');
 ```
 
 `getProductSection` deep-merges the manifest section over the defaults and does not change the defaults. `getProductValue` reads a dotted path from a custom section or a standard field, and returns the fallback when the path is missing.
@@ -78,7 +78,7 @@ const outDir = getProductValue(manifest, "build.outDir", "dist");
 ### Apply theme colors
 
 ```ts
-import { applyProductThemeToElement } from "@triflarejs/libproduct";
+import { applyProductThemeToElement } from '@triflarejs/libproduct';
 
 applyProductThemeToElement(manifest, document.documentElement);
 ```
