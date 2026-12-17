@@ -1,16 +1,18 @@
 {
-  "name": "{{name}}",
+  "name": "@triflarejs/libproduct",
   "version": "0.0.0",
-  "description": "{{description}}",
+  "description": "Single-source product metadata for Node and the web.",
   "keywords": [
     "typescript",
     "node",
     "library",
-    "esm"
+    "esm",
+    "product",
+    "yaml"
   ],
   "repository": {
     "type": "git",
-    "url": "{{repo_url}}.git"
+    "url": "https://github.com/triflarejs/libproduct.git"
   },
   "license": "Apache-2.0",
   "author": "Triflare",
@@ -25,10 +27,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./product.yaml": "./product.yaml",
+    "./schema.json": "./product.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "product.yaml",
+    "product.schema.json",
     "README.md",
     "LICENSE"
   ],
@@ -42,6 +52,9 @@
     "format": "rs fmt",
     "format:check": "rs fmt --check",
     "check": "rs check --type-check"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@semantic-release/changelog": "^8.0.0",

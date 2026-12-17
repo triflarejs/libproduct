@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/triflarejs/libproduct/latest/product.schema.json",
+  "title": "Triflare product manifest",
+  "description": "Schema for product.yaml and product.yml manifest files.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique product identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Product display name. Must not be empty or whitespace."
+    },
+    "version": {
+      "type": "string",
+      "description": "Product version."
+    },
+    "tagline": {
+      "type": "string",
+      "description": "Short one-line summary."
+    },
+    "description": {
+      "type": "string",
+      "description": "Longer product description."
+    },
+    "command": {
+      "type": "string",
+      "description": "CLI command name."
+    },
+    "author": {
+      "type": "string",
+      "description": "Product author. Used as a creator when creators is missing or empty."
+    },
+    "homepage": {
+      "type": "string",
+      "description": "Product homepage URL."
+    },
+    "repository": {
+      "type": "string",
+      "description": "Source repository URL."
+    },
+    "license": {
+      "type": "string",
+      "description": "License identifier."
+    },
+    "creators": {
+      "type": "array",
+      "description": "People or groups that make the product.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Creator name."
+          },
+          {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "description": "Creator name."
+              },
+              "url": {
+                "type": "string",
+                "description": "Creator link."
+              },
+              "role": {
+                "type": "string",
+                "description": "Creator role."
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "theme": {
+      "type": "object",
+      "description": "Theme colors.",
+      "properties": {
+        "accent": {
+          "type": "string",
+          "description": "Primary accent color. Falls back to branding.colors.primary."
+        },
+        "accentSecondary": {
+          "type": "string",
+          "description": "Secondary accent color. Falls back to branding.colors.secondary."
+        },
+        "accent_secondary": {
+          "type": "string",
+          "description": "Snake-case alias for accentSecondary."
+        },
+        "background": {
+          "type": "string",
+          "description": "Page background color."
+        },
+        "surface": {
+          "type": "string",
+          "description": "Surface color."
+        }
+      },
+      "additionalProperties": false
+    },
+    "branding": {
+      "type": "object",
+      "description": "Branding settings. Custom section kept in manifest.extra.",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "properties": {
+            "primary": {
+              "type": "string"
+            },
+            "secondary": {
+              "type": "string"
+            },
+            "tertiary": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
