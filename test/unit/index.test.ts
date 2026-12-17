@@ -1,10 +1,11 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'rstack/test';
 
 import { applyProductThemeToElement, getProductSection, getProductValue, parseProductYaml } from '../../src/index.ts';
-import { findProductManifestFile, loadProductManifest } from '../../src/node.ts';
+import { findProductManifestFile, loadOwnProductManifest, loadProductManifest } from '../../src/node.ts';
 
 describe('parseProductYaml', () => {
   test('parses standard fields', () => {
@@ -314,5 +315,32 @@ describe('node loader', () => {
     await expect(findProductManifestFile(root, -1)).rejects.toThrow(RangeError);
     await expect(findProductManifestFile(root, 1.5)).rejects.toThrow(RangeError);
     await expect(loadProductManifest(root, Number.NaN)).rejects.toThrow(RangeError);
+  });
+
+  test('loads the manifest at the package root of the given module', async () => {
+    const outer = await makeTempDir();
+    await writeFile(path.join(outer, 'product.yaml'), 'name: Outer Product\n');
+
+    const packageRoot = path.join(outer, 'packages', 'app');
+    const moduleFile = path.join(packageRoot, 'dist', 'index.js');
+    await mkdir(path.dirname(moduleFile), { recursive: true });
+    await writeFile(path.join(packageRoot, 'package.json'), '{"name":"app"}\n');
+    await writeFile(path.join(packageRoot, 'product.yaml'), 'name: App Package\n');
+
+    const loaded = await loadOwnProductManifest(pathToFileURL(moduleFile));
+    expect(loaded.filePath).toBe(path.join(packageRoot, 'product.yaml'));
+    expect(loaded.manifest.name).toBe('App Package');
+  });
+
+  test('loadOwnProductManifest fails when the package has no manifest', async () => {
+    const packageRoot = await makeTempDir();
+    await writeFile(path.join(packageRoot, 'package.json'), '{"name":"app"}\n');
+    const moduleUrl = pathToFileURL(path.join(packageRoot, 'index.js'));
+
+    await expect(loadOwnProductManifest(moduleUrl)).rejects.toThrow(/Could not find product\.yaml or product\.yml in package/);
+  });
+
+  test('loadOwnProductManifest rejects non-file URLs', async () => {
+    await expect(loadOwnProductManifest('https://example.com/index.js')).rejects.toThrow(/must use the file: protocol/);
   });
 });

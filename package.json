@@ -31,6 +31,7 @@
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
     },
+    "./product.yaml": "./product.yaml",
     "./schema.json": "./product.schema.json",
     "./package.json": "./package.json"
   },

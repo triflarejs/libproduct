@@ -24,7 +24,7 @@ Many tools keep the same product details in several places: name, version, links
 - **Custom sections:** Keep your own YAML sections and read them with defaults.
 - **Theme colors:** Get theme colors from `theme` or fall back to `branding.colors`.
 - **Browser-safe:** Apply theme colors to a page or element with CSS variables.
-- **Node loader:** Find and load the nearest `product.yaml` or `product.yml` when you walk up from a directory.
+- **Node loader:** Load the `product.yaml` or `product.yml` that belongs to your package, resolved from your module path instead of the current directory.
 
 ## Install
 
@@ -50,15 +50,19 @@ theme:
 console.log(manifest.name); // "Demo Product"
 ```
 
-### Load a manifest in Node
+### Load your package's manifest in Node
 
 ```ts
-import { loadProductManifest } from '@triflarejs/libproduct/node';
+import { loadOwnProductManifest } from '@triflarejs/libproduct/node';
 
-const { filePath, manifest } = await loadProductManifest();
+const { filePath, manifest } = await loadOwnProductManifest(import.meta.url);
 console.log(filePath);
 console.log(manifest.name);
 ```
+
+`loadOwnProductManifest` walks up from the given module to the nearest `package.json`. It then loads `product.yaml` or `product.yml` from that package root. It does not search from the current directory. So a project that uses your package cannot replace your manifest with its own.
+
+To load a manifest from a directory you choose, use `loadProductManifest(startDir, maxDepth?)`. The directory is required.
 
 ### Read custom sections and values
 
@@ -97,7 +101,7 @@ The package includes a JSON schema for `product.yaml` and `product.yml` files. P
 name: Demo Product
 ```
 
-The schema is also available in the package as `@triflarejs/libproduct/schema.json`.
+The schema is also available in the package as `@triflarejs/libproduct/schema.json`, and the package's own manifest is available as `@triflarejs/libproduct/product.yaml`.
 
 ## Compatibility
 
