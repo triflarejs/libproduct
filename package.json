@@ -66,6 +66,6 @@
     "typescript": "^7.0.2"
   },
   "overrides": {
-    "@rstackjs/cli-win32-ia32-msvc": "0.10.2"
+    "@rstackjs/cli-win32-ia32-msvc": "0.10.3"
   }
 }
